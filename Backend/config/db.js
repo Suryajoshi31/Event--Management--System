@@ -2,8 +2,12 @@ const mongoose = require('mongoose')
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb+srv://itsmesurya442_db_user:cqZgeI0pqJx9earz@cluster0.alerrp8.mongodb.net/', {
-      serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
+    const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/event_management'
+    if (!process.env.MONGO_URI) {
+      console.warn('Warning: MONGO_URI environment variable is not set; falling back to local MongoDB.')
+    }
+    const conn = await mongoose.connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000, // Allow 10s for Atlas / cold start handshake
     })
     console.log(`MongoDB Connected: ${conn.connection.host}`)
   } catch (error) {

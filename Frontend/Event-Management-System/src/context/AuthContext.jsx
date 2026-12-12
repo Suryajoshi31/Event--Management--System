@@ -35,10 +35,16 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ email, password }),
       })
 
-      const data = await res.json()
+      const rawText = await res.text()
+      let data = {}
+      try {
+        data = rawText ? JSON.parse(rawText) : {}
+      } catch {
+        data = {}
+      }
 
       if (!res.ok) {
-        throw new Error(data.message || 'Login failed')
+        throw new Error(data.message || `Server error (${res.status}). Backend may be waking up, please try again.`)
       }
 
       setUser(data)
@@ -66,10 +72,16 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ name, email, password, role }),
       })
 
-      const data = await res.json()
+      const rawText = await res.text()
+      let data = {}
+      try {
+        data = rawText ? JSON.parse(rawText) : {}
+      } catch {
+        data = {}
+      }
 
       if (!res.ok) {
-        throw new Error(data.message || 'Signup failed')
+        throw new Error(data.message || `Server error (${res.status}). Backend may be waking up, please try again.`)
       }
 
       setUser(data)
