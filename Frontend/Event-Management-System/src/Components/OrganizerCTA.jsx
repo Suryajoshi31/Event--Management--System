@@ -1,8 +1,31 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
-import { PlusCircle, Ticket, Sparkles, ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { PlusCircle, Ticket, Sparkles } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 const OrganizerCTA = () => {
+  const { user, openAuthModal } = useAuth()
+  const navigate = useNavigate()
+  const isOrganizer = user?.role === 'organizer' || user?.role === 'admin'
+
+  const handleOrganizerClick = () => {
+    if (isOrganizer) {
+      navigate('/organizer')
+    } else {
+      openAuthModal('signup')
+    }
+  }
+
+  const handleBookClick = () => {
+    if (!user) {
+      openAuthModal('login')
+    } else if (isOrganizer) {
+      navigate('/event')
+    } else {
+      navigate('/tickets')
+    }
+  }
+
   return (
     <section className="w-full py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto">
       <div className="bg-gradient-to-r from-[#141824] via-[#1f273b] to-[#141824] rounded-3xl p-8 sm:p-12 text-white border border-gray-800 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
@@ -18,20 +41,24 @@ const OrganizerCTA = () => {
             Publish your live concert, tech conference, workshop, or sports tournament on Eventora. Track seat reservations, view total revenue in NPR, and manage attendee tickets in real-time.
           </p>
           <div className="flex flex-wrap gap-4">
-            <Link
-              to="/organizer"
+            <button
+              type="button"
+              onClick={handleOrganizerClick}
               className="px-6 py-3.5 rounded-2xl bg-[#f05335] hover:bg-[#d94429] text-white font-extrabold text-sm transition-all shadow-md flex items-center gap-2 cursor-pointer"
             >
               <PlusCircle size={18} />
-              <span>Create & Publish Event</span>
-            </Link>
-            <Link
-              to="/tickets"
-              className="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition-all flex items-center gap-2 cursor-pointer"
-            >
-              <Ticket size={18} />
-              <span>Book Event Tickets</span>
-            </Link>
+              <span>{isOrganizer ? 'Go to Organizer Dashboard' : 'Create & Publish Event'}</span>
+            </button>
+            {!isOrganizer && (
+              <button
+                type="button"
+                onClick={handleBookClick}
+                className="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <Ticket size={18} />
+                <span>Book Event Tickets</span>
+              </button>
+            )}
           </div>
         </div>
 

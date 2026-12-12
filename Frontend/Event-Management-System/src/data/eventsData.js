@@ -115,6 +115,26 @@ export const createBackendEvent = async (eventData, token) => {
   }
 }
 
+export const deleteBackendEvent = async (eventId, token) => {
+  try {
+    const res = await fetch(`${API_URL}/events/${eventId}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    const data = await res.json()
+    if (res.ok) {
+      window.dispatchEvent(new CustomEvent('events-changed'))
+      return { success: true }
+    }
+    return { success: false, message: data.message || 'Failed to delete event' }
+  } catch (err) {
+    console.error('Delete Event Error:', err)
+    return { success: false, message: err.message }
+  }
+}
+
 export const addEvent = (newEventData) => {
   const currentEvents = getEvents()
   const newEvent = {
@@ -149,6 +169,7 @@ export const useEventsState = () => {
             category: item.category || 'Music',
             price: item.price || 0,
             organizer: item.organizer || 'Event Organizer',
+            organizerId: item.organizerId || null,
             image: item.image || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80',
             description: item.description || '',
             availableSeats: item.availableSeats || 100,

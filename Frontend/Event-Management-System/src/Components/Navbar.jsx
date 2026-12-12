@@ -7,11 +7,14 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { user, logout, openAuthModal } = useAuth()
 
+  const isOrganizer = user?.role === 'organizer' || user?.role === 'admin'
+  const isAttendee = user?.role === 'user'
+
   const navItems = [
     { name: 'Discover', path: '/' },
     { name: 'Events', path: '/event' },
-    { name: 'My Tickets', path: '/tickets' },
-    { name: 'Organizer', path: '/organizer' },
+    ...(isAttendee ? [{ name: 'My Tickets', path: '/tickets' }] : []),
+    ...(isOrganizer ? [{ name: 'Organizer Dashboard', path: '/organizer' }] : []),
   ]
 
   return (

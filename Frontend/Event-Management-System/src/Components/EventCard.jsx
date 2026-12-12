@@ -22,9 +22,13 @@ const EventCard = ({ event }) => {
     isPopular,
   } = event
 
+  const isOrganizer = user?.role === 'organizer' || user?.role === 'admin'
+
   const handleGetTicket = () => {
     if (!user) {
       openAuthModal('login')
+    } else if (isOrganizer) {
+      navigate('/organizer')
     } else {
       navigate('/tickets')
     }
@@ -114,7 +118,7 @@ const EventCard = ({ event }) => {
           onClick={handleGetTicket}
           className="mt-4 px-4 py-2.5 rounded-xl bg-[#141824] hover:bg-black text-white font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-xs group-hover:shadow-md cursor-pointer"
         >
-          <span>Get Ticket</span>
+          <span>{isOrganizer ? 'Manage' : 'Get Ticket'}</span>
           <ArrowUpRight size={14} />
         </button>
       </div>

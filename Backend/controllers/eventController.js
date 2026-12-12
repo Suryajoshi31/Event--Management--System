@@ -57,7 +57,7 @@ const sampleEvents = [
 // @access  Public
 const getEvents = async (req, res) => {
   try {
-    let events = await Event.find()
+    let events = await Event.find().sort({ createdAt: -1 })
     if (events.length === 0) {
       events = await Event.insertMany(sampleEvents)
     }
@@ -89,20 +89,24 @@ const getEventById = async (req, res) => {
 // @access  Private (Organizer / Admin)
 const createEvent = async (req, res) => {
   try {
-    const { title, date, time, location, price, category, image, description, availableSeats } = req.body
+    const { title, date, time, location, price, category, image, organizer, description, availableSeats } = req.body
+
+    if (!title || !location) {
+      return res.status(400).json({ message: 'Title and location are required' })
+    }
 
     const event = new Event({
-      title,
-      date,
+      title: title.trim(),
+      date: date || 'SAT, DEC 12',
       time: time || '7:00 PM',
-      location,
-      price: price || 0,
+      location: location.trim(),
+      price: Number(price) || 0,
       category: category || 'Music',
       image: image || '',
-      organizer: req.user.name,
+      organizer: organizer && organizer.trim() ? organizer.trim() : req.user.name,
       organizerId: req.user._id,
       description: description || '',
-      availableSeats: availableSeats || 100,
+      availableSeats: Number(availableSeats) || 100,
     })
 
     const createdEvent = await event.save()
@@ -113,8 +117,35 @@ const createEvent = async (req, res) => {
   }
 }
 
+// @desc    Delete an event
+// @route   DELETE /api/events/:id
+// @access  Private (Organizer / Admin)
+const deleteEvent = async (req, res) => {
+  try {
+    const event = await Event.findById(req.params.id)
+    if (!event) {
+      return res.status(404).json({ message: 'Event not found' })
+    }
+
+    if (
+      event.organizerId &&
+      event.organizerId.toString() !== req.user._id.toString() &&
+      req.user.role !== 'admin'
+    ) {
+      return res.status(403).json({ message: 'Not authorized to delete this event' })
+    }
+
+    await event.deleteOne()
+    res.json({ message: 'Event deleted successfully', id: req.params.id })
+  } catch (error) {
+    console.error('Delete Event Error:', error)
+    res.status(500).json({ message: error.message || 'Failed to delete event' })
+  }
+}
+
 module.exports = {
   getEvents,
   getEventById,
   createEvent,
+  deleteEvent,
 }

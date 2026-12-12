@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import {
     Mail,
     Phone,
@@ -47,6 +48,9 @@ const GithubIcon = ({ size = 16, className = "" }) => (
 )
 
 const Footer = () => {
+    const { user, openAuthModal } = useAuth()
+    const isOrganizer = user?.role === 'organizer' || user?.role === 'admin'
+    const isAttendee = user?.role === 'user'
     const [email, setEmail] = useState('')
     const [subscribed, setSubscribed] = useState(false)
 
@@ -150,19 +154,49 @@ const Footer = () => {
                         </ul>
                     </div>
 
-                    {/* Column 2: Organizers */}
+                    {/* Column 2: Role-aware Links */}
                     <div>
                         <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-4 border-l-2 border-[#f05335] pl-2.5">
-                            For Organizers
+                            {isAttendee ? 'For Attendees' : 'For Organizers'}
                         </h3>
                         <ul className="space-y-2.5 text-sm">
-                            {['Create an Event', 'Ticket Pricing Plan', 'Organizer Dashboard', 'Venue Directory',].map((item, idx) => (
-                                <li key={idx}>
-                                    <Link to="/organizer" className="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-150">
-                                        {item}
-                                    </Link>
-                                </li>
-                            ))}
+                            {isAttendee ? (
+                                [
+                                    { label: 'Discover Events', to: '/' },
+                                    { label: 'Browse All Events', to: '/event' },
+                                    { label: 'My Tickets', to: '/tickets' },
+                                ].map((item) => (
+                                    <li key={item.label}>
+                                        <Link to={item.to} className="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-150">
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))
+                            ) : isOrganizer ? (
+                                [
+                                    { label: 'Organizer Dashboard', to: '/organizer' },
+                                    { label: 'Create an Event', to: '/organizer' },
+                                    { label: 'Browse All Events', to: '/event' },
+                                ].map((item) => (
+                                    <li key={item.label}>
+                                        <Link to={item.to} className="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-150">
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))
+                            ) : (
+                                ['Create an Event', 'Organizer Dashboard'].map((label) => (
+                                    <li key={label}>
+                                        <button
+                                            type="button"
+                                            onClick={() => openAuthModal('signup')}
+                                            className="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-150 cursor-pointer"
+                                        >
+                                            {label}
+                                        </button>
+                                    </li>
+                                ))
+                            )}
                         </ul>
                     </div>
 

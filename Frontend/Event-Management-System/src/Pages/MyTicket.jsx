@@ -31,6 +31,7 @@ const MyTicket = () => {
   const localBookings = useBookingsState()
   const favorites = useFavoritesState()
   const [dbBookings, setDbBookings] = useState([])
+  const [loadedToken, setLoadedToken] = useState(null)
 
   const initialTab = searchParams.get('tab') || 'events'
   const [activeTab, setActiveTab] = useState(initialTab) // 'events' | 'my-tickets' | 'favorites'
@@ -70,12 +71,13 @@ const MyTicket = () => {
           Authorization: `Bearer ${token}`,
         },
       })
-        .then((res) => res.json())
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed to load bookings'))))
         .then((data) => {
           if (Array.isArray(data)) {
             setDbBookings(
               data.map((b) => ({
                 id: b.ticketId || b._id,
+                _id: b._id,
                 eventId: b.eventId,
                 eventTitle: b.eventTitle,
                 eventDate: b.eventDate,
@@ -91,13 +93,14 @@ const MyTicket = () => {
                 bookedAt: b.bookedAt,
               }))
             )
+            setLoadedToken(token)
           }
         })
         .catch((err) => console.log('Fetch DB bookings error:', err))
     }
   }, [token, API_URL])
 
-  const bookings = token && dbBookings.length > 0 ? dbBookings : localBookings
+  const bookings = token && loadedToken === token ? dbBookings : localBookings
 
   const handleSeatChange = (eventId, delta) => {
     setSeatCounts((prev) => {
@@ -153,7 +156,8 @@ const MyTicket = () => {
         if (res.ok) {
           const newDbBooking = await res.json()
           createdBooking = {
-            id: newDbBooking.ticketId,
+            id: newDbBooking.ticketId || newDbBooking._id,
+            _id: newDbBooking._id,
             eventId: newDbBooking.eventId,
             eventTitle: newDbBooking.eventTitle,
             eventDate: newDbBooking.eventDate,
@@ -165,7 +169,8 @@ const MyTicket = () => {
             seats: newDbBooking.seats,
             unitPrice: newDbBooking.unitPrice,
             totalPrice: newDbBooking.totalPrice,
-            status: 'Approved',
+            status: newDbBooking.status || 'Pending',
+            bookedAt: newDbBooking.bookedAt || new Date().toISOString(),
           }
           setDbBookings((prev) => [createdBooking, ...prev])
         }

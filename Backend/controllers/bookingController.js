@@ -109,8 +109,11 @@ const updateBookingStatus = async (req, res) => {
       return res.status(400).json({ message: 'Invalid booking status' })
     }
 
-    // Search by _id or by ticketId
-    let booking = await Booking.findById(req.params.id)
+    // Search by _id (only if valid ObjectId) or by ticketId
+    let booking = null
+    if (req.params.id && req.params.id.match(/^[0-9a-fA-F]{24}$/)) {
+      booking = await Booking.findById(req.params.id)
+    }
     if (!booking) {
       booking = await Booking.findOne({ ticketId: req.params.id })
     }
